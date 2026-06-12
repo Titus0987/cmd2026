@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#081120"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CDM 2026"/>
+<title>CDM 2026 Live</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#081120;--card:#111c30;--text:#f3f6fb;--muted:#9fb0cc;
+  --accent:#2dd4bf;--blue:#3b82f6;--line:rgba(255,255,255,.07);
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--text);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.topbar{
+  position:sticky;top:0;z-index:10;
+  background:rgba(8,17,32,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:14px 16px 10px;
+  padding-top:calc(14px + env(safe-area-inset-top));
+  display:flex;justify-content:space-between;align-items:center;
+}
+.topbar h1{font-size:22px;letter-spacing:-.3px}
+.topbar span{color:var(--muted);font-size:12px;text-align:right}
+.tabs{
+  display:flex;overflow-x:auto;gap:8px;padding:10px 12px;
+  background:rgba(8,17,32,.92);backdrop-filter:blur(10px);
+  position:sticky;top:56px;z-index:9;border-bottom:1px solid var(--line);
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  white-space:nowrap;flex-shrink:0;padding:8px 18px;border-radius:999px;
+  font-size:14px;font-weight:600;border:none;cursor:pointer;
+  background:rgba(255,255,255,.06);color:var(--muted);transition:.2s;
+}
+.tab.active{background:var(--blue);color:#fff}
+.page{display:none;padding:14px}
+.page.active{display:block}
+.card{
+  background:rgba(17,28,48,.96);border:1px solid var(--line);
+  border-radius:18px;padding:14px 16px;margin-bottom:12px;
+}
+.news-source{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.news-title{font-size:16px;font-weight:700;margin-bottom:7px;line-height:1.35}
+.news-body{color:#ccd6e8;font-size:14px;line-height:1.55}
+.news-link{display:inline-block;margin-top:10px;color:var(--blue);font-size:13px;text-decoration:none}
+.match-header{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px}
+.match-teams{font-size:20px;font-weight:800;text-align:center;line-height:1.25;margin-bottom:8px}
+.match-score{font-size:24px;font-weight:900;color:var(--accent);text-align:center;margin:6px 0}
+.match-meta{text-align:center;font-size:13px;color:var(--muted)}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;margin-top:8px;}
+.badge.done{background:rgba(45,212,191,.12);color:var(--accent);border:1px solid rgba(45,212,191,.25)}
+.badge.soon{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+.badge.france{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.flt{
+  white-space:nowrap;flex-shrink:0;padding:7px 14px;border-radius:999px;
+  font-size:13px;border:1px solid var(--line);cursor:pointer;
+  background:transparent;color:var(--muted);transition:.2s;
+}
+.flt.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.group-card{
+  background:rgba(17,28,48,.96);border:1px solid var(--line);
+  border-radius:18px;margin-bottom:12px;overflow:hidden;
+}
+.group-head{
+  background:linear-gradient(90deg,rgba(59,130,246,.25),rgba(45,212,191,.1));
+  padding:10px 16px;font-weight:700;font-size:15px;
+  border-bottom:1px solid var(--line);
+}
+.group-teams li{
+  padding:10px 16px;font-size:14px;list-style:none;
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;
+}
+.group-teams li:last-child{border:none}
+.pos{color:var(--muted);font-size:12px;width:16px}
+.live-links{display:flex;flex-direction:column;gap:10px}
+.live-link{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(17,28,48,.96);border:1px solid var(--line);
+  border-radius:16px;padding:16px;text-decoration:none;color:var(--text);
+}
+.live-link span{color:var(--muted);font-size:12px;margin-top:3px}
+.live-link .arrow{color:var(--blue);font-size:20px}
+.banner{
+  background:linear-gradient(135deg,#1e3a5f,#0f2744);
+  border:1px solid rgba(59,130,246,.25);border-radius:18px;
+  padding:18px 16px;margin-bottom:14px;
+}
+.banner h2{font-size:18px;margin-bottom:6px}
+.banner p{color:#c5d4ec;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>⚽ CDM 2026</h1>
+  <span>🔴 Live<br><span id="clock"></span></span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('news',this)">📰 News</button>
+  <button class="tab" onclick="showTab('matches',this)">📅 Matchs</button>
+  <button class="tab" onclick="showTab('groups',this)">🏳️ Groupes</button>
+  <button class="tab" onclick="showTab('live',this)">🔗 Live & Images</button>
+</div>
+
+<!-- NEWS -->
+<div id="page-news" class="page active">
+  <div class="card">
+    <div class="news-source">FIFA • 11 juin 2026</div>
+    <div class="news-title">🏟️ Le Mondial 2026 est lancé !</div>
+    <div class="news-body">Le match d'ouverture Mexique 🆚 Afrique du Sud s'est joué au Estadio Azteca. Le Mexique s'impose 2-0 et prend la tête du groupe A. 48 équipes, 104 matchs du 11 juin au 19 juillet.</div>
+    <a class="news-link" href="https://www.fifa.com/fr/tournaments/mens/worldcup/canadamexicousa2026/scores-fixtures" target="_blank">Voir sur FIFA.com →</a>
+  </div>
+  <div class="card">
+    <div class="news-source">CBS Sports • 12 juin 2026</div>
+    <div class="news-title">🇰🇷 Corée du Sud 2-1 Tchéquie — Groupe A</div>
+    <div class="news-body">La Corée du Sud rejoint le Mexique à 3 points en tête du groupe A après une victoire 2-1 face à la Tchéquie.</div>
+    <a class="news-link" href="https://www.cbssports.com/soccer/news/world-cup-group-standings-table-results/" target="_blank">Voir le classement →</a>
+  </div>
+  <div class="card">
+    <div class="news-source">L'Équipe • 12 juin 2026</div>
+    <div class="news-title">🇫🇷 France — Premier match le 16 juin</div>
+    <div class="news-body">Les Bleus débutent le 16 juin face au Sénégal au MetLife Stadium (New York). Groupe I avec Sénégal, Norvège et Irak.</div>
+    <a class="news-link" href="https://www.lequipe.fr/Football/coupe-du-monde-2026/" target="_blank">Actualités France →</a>
+  </div>
+  <div class="card">
+    <div class="news-source">LiveScore • 12 juin 2026</div>
+    <div class="news-title">📊 Groupe A — Classement après J1</div>
+    <div class="news-body">Mexique 3 pts, Corée du Sud 3 pts, Tchéquie 0 pt, Afrique du Sud 0 pt. Prochains matchs du groupe A les 15-16 juin.</div>
+    <a class="news-link" href="https://www.livescore.com/en/football/international/world-cup-2026/standings/" target="_blank">Classements live →</a>
+  </div>
+  <div class="card">
+    <div class="news-source">Foot Mercato • 12 juin 2026</div>
+    <div class="news-title">📅 Canada 🆚 Bosnie-Herzégovine ce soir</div>
+    <div class="news-body">Le groupe B entre en lice ce soir. Le Canada joue à domicile, l'un des trois pays co-organisateurs avec les USA et le Mexique.</div>
+    <a class="news-link" href="https://www.footmercato.net/international/coupe-du-monde/calendrier/" target="_blank">Calendrier complet →</a>
+  </div>
+</div>
+
+<!-- MATCHES -->
+<div id="page-matches" class="page">
+  <div class="filters">
+    <button class="flt active" onclick="filterMatches(this,'all')">Tous</button>
+    <button class="flt" onclick="filterMatches(this,'france')">🇫🇷 France</button>
+    <button class="flt" onclick="filterMatches(this,'done')">✅ Terminés</button>
+    <button class="flt" onclick="filterMatches(this,'soon')">🔜 À venir</button>
+  </div>
+  <div id="match-list"></div>
+</div>
+
+<!-- GROUPS -->
+<div id="page-groups" class="page">
+  <div class="banner">
+    <h2>12 Groupes • 48 Nations</h2>
+    <p>La France est dans le <strong>Groupe I</strong>. Les 2 premiers de chaque groupe + 8 meilleurs 3es se qualifient pour les 16es de finale.</p>
+  </div>
+  <div id="group-list"></div>
+</div>
+
+<!-- LIVE -->
+<div id="page-live" class="page">
+  <div class="banner">
+    <h2>🎥 Images & buts en live</h2>
+    <p>Accède aux résumés vidéo, images des buts et statistiques en temps réel sur ces plateformes officielles.</p>
+  </div>
+  <div class="live-links">
+    <a class="live-link" href="https://www.fifa.com/fr/tournaments/mens/worldcup/canadamexicousa2026/scores-fixtures" target="_blank">
+      <div><strong>FIFA.com officiel</strong><br><span>Résultats, scores, stats officielles</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="live-link" href="https://www.livescore.com/en/football/international/world-cup-2026/standings/" target="_blank">
+      <div><strong>LiveScore — Classements</strong><br><span>Classements live groupe par groupe</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="live-link" href="https://www.cbssports.com/soccer/news/world-cup-group-standings-table-results/" target="_blank">
+      <div><strong>CBS Sports — Résultats</strong><br><span>Tableau des matchs, groupes, stats</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="live-link" href="https://www.footmercato.net/international/coupe-du-monde/calendrier/" target="_blank">
+      <div><strong>Foot Mercato — Calendrier</strong><br><span>Horaires et résultats en français</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="live-link" href="https://www.lequipe.fr/Football/coupe-du-monde-2026/" target="_blank">
+      <div><strong>L'Équipe — CDM 2026</strong><br><span>Actu, images, résumés vidéo</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="live-link" href="https://www.lemonde.fr/sport/cdm-2026/calendrier/" target="_blank">
+      <div><strong>Le Monde — CDM 2026</strong><br><span>Suivi complet en français</span></div>
+      <div class="arrow">›</div>
+    </a>
+    <a class="live-link" href="https://www.espn.com/soccer/schedule/_/league/fifa.world" target="_blank">
+      <div><strong>ESPN — Highlights & résumés</strong><br><span>Images et vidéos des buts</span></div>
+      <div class="arrow">›</div>
+    </a>
+  </div>
+</div>
+
+<script>
+const matches = [
+  {date:'11/06',time:'21:00',home:'Mexique',away:'Afrique du Sud',score:'2-0',group:'A',status:'done',stadium:'Azteca, Mexico'},
+  {date:'12/06',time:'02:00',home:'Corée du Sud',away:'Tchéquie',score:'2-1',group:'A',status:'done',stadium:'SoFi Stadium, L.A.'},
+  {date:'12/06',time:'19:00',home:'Canada',away:'Bosnie-Herzégovine',score:'-',group:'B',status:'soon',stadium:'BC Place, Vancouver'},
+  {date:'12/06',time:'22:00',home:'Qatar',away:'Suisse',score:'-',group:'B',status:'soon',stadium:'Gillette Stadium, Boston'},
+  {date:'13/06',time:'00:00',home:'USA',away:'Paraguay',score:'-',group:'D',status:'soon',stadium:'AT&T Stadium, Dallas'},
+  {date:'13/06',time:'19:00',home:'Brésil',away:'Maroc',score:'-',group:'C',status:'soon',stadium:'MetLife, New York'},
+  {date:'13/06',time:'22:00',home:'Écosse',away:'Haïti',score:'-',group:'C',status:'soon',stadium:'Empower Field, Denver'},
+  {date:'14/06',time:'19:00',home:'Allemagne',away:'Curaçao',score:'-',group:'E',status:'soon',stadium:'NRG Stadium, Houston'},
+  {date:'15/06',time:'22:00',home:'Espagne',away:'Cap-Vert',score:'-',group:'H',status:'soon',stadium:'Mercedes-Benz, Atlanta'},
+  {date:'16/06',time:'21:00',home:'France',away:'Sénégal',score:'-',group:'I',status:'france',stadium:'MetLife, New York'},
+  {date:'17/06',time:'19:00',home:'Portugal',away:'RD Congo',score:'-',group:'K',status:'soon',stadium:'NRG Stadium, Houston'},
+  {date:'17/06',time:'22:00',home:'Angleterre',away:'Croatie',score:'-',group:'L',status:'soon',stadium:'AT&T Stadium, Dallas'},
+  {date:'22/06',time:'23:00',home:'France',away:'Irak',score:'-',group:'I',status:'france',stadium:'Lincoln Financial, Philadelphie'},
+  {date:'26/06',time:'21:00',home:'Norvège',away:'France',score:'-',group:'I',status:'france',stadium:'Gillette Stadium, Boston'},
+  {date:'19/07',time:'21:00',home:'Finale',away:'MetLife Stadium NY',score:'-',group:'🏆',status:'soon',stadium:'MetLife, New York'},
+];
+
+const groups = [
+  {name:'A',teams:['Mexique','Corée du Sud','Tchéquie','Afrique du Sud']},
+  {name:'B',teams:['Canada','Suisse','Qatar','Bosnie-Herzégovine']},
+  {name:'C',teams:['Brésil','Maroc','Écosse','Haïti']},
+  {name:'D',teams:['USA','Australie','Paraguay','Turquie']},
+  {name:'E',teams:['Allemagne','Équateur',"Côte d'Ivoire",'Curaçao']},
+  {name:'F',teams:['Pays-Bas','Japon','Suède','Tunisie']},
+  {name:'G',teams:['Belgique','Iran','Égypte','Nouvelle-Zélande']},
+  {name:'H',teams:['Espagne','Uruguay','Arabie saoudite','Cap-Vert']},
+  {name:'I',teams:['🇫🇷 France','Sénégal','Norvège','Irak']},
+  {name:'J',teams:['Argentine','Algérie','Autriche','Jordanie']},
+  {name:'K',teams:['Portugal','Colombie','RD Congo','Ouzbékistan']},
+  {name:'L',teams:['Angleterre','Croatie','Ghana','Panama']},
+];
+
+function showTab(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function filterMatches(btn, f){
+  document.querySelectorAll('.flt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMatches(f);
+}
+
+function renderMatches(f='all'){
+  const list = document.getElementById('match-list');
+  list.innerHTML='';
+  matches.filter(m=>{
+    if(f==='all') return true;
+    if(f==='france') return m.status==='france';
+    if(f==='done') return m.status==='done';
+    if(f==='soon') return m.status==='soon'||m.status==='france';
+  }).forEach(m=>{
+    const isDone=m.status==='done', isFr=m.status==='france';
+    const bc=isDone?'done':isFr?'france':'soon';
+    const bl=isDone?'✅ Terminé':isFr?'🇫🇷 France':'🔜 À venir';
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`
+      <div class="match-header"><span>Groupe ${m.group}</span><span>${m.date} · ${m.time} CEST</span></div>
+      <div class="match-teams">${m.home}<br>🆚<br>${m.away}</div>
+      ${isDone?`<div class="match-score">${m.score}</div>`:''}
+      <div class="match-meta">🏟️ ${m.stadium}</div>
+      <span class="badge ${bc}">${bl}</span>`;
+    list.appendChild(card);
+  });
+}
+
+function renderGroups(){
+  const list=document.getElementById('group-list');
+  groups.forEach(g=>{
+    const div=document.createElement('div');
+    div.className='group-card';
+    div.innerHTML=`<div class="group-head">Groupe ${g.name}</div><ul class="group-teams">
+      ${g.teams.map((t,i)=>`<li><span class="pos">${i+1}</span>${t}</li>`).join('')}
+    </ul>`;
+    list.appendChild(div);
+  });
+}
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=
+    now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+' CEST';
+}
+
+renderMatches();
+renderGroups();
+setInterval(updateClock,1000);
+updateClock();
+</script>
+</body>
+</html>
